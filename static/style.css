@@ -145,7 +145,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
   border-top: 1px solid var(--border);
 }
 .print-bar > * { flex: none; }
-.tape-select { width: 96px; }
+.tape-select { width: 112px; }
 .stepper { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .stepper button { width: 40px; height: 44px; border: 0; background: none; font-size: 1.2rem; }
 .stepper output { min-width: 22px; text-align: center; font-weight: 600; }
