@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Label Printer</title>
+  <meta name="description" content="Design labels on your phone and print them on the P-touch.">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Label Printer</h1>
+    <span id="status" class="pill" title="Printer status">…</span>
+  </header>
+
+  <main>
+    <section class="preview-card" aria-label="Preview">
+      <div class="tape-wrap"><div id="tape" class="tape"></div></div>
+      <div class="preview-meta">
+        <span id="dims"></span>
+        <button id="fav-toggle" class="icon-btn" type="button" aria-label="Save as favourite" title="Save as favourite">☆</button>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <section class="card">
+      <label class="field">
+        <span class="field-label">Text</span>
+        <textarea id="text" rows="2" placeholder="Type your label…" autocomplete="off" spellcheck="false"></textarea>
+      </label>
+      <div class="chips" role="group" aria-label="Insert placeholder">
+        <button type="button" class="chip" data-insert="{date}">+ date</button>
+        <button type="button" class="chip" data-insert="{time}">+ time</button>
+        <button type="button" class="chip" data-insert="{n}">+ counter</button>
+        <button type="button" class="chip" id="clear">Clear</button>
+      </div>
+
+      <div id="series" class="row series" hidden>
+        <label class="field small"><span class="field-label">Counter from</span><input id="series-from" type="text" inputmode="numeric" value="1"></label>
+        <label class="field small"><span class="field-label">to</span><input id="series-to" type="text" inputmode="numeric" value="5"></label>
+        <span id="series-count" class="hint"></span>
+      </div>
+
+      <label class="field">
+        <span class="field-label">QR code <span class="hint">(URL or text; optional)</span></span>
+        <input id="qr" type="text" placeholder="https://…" autocomplete="off" spellcheck="false" inputmode="url">
+      </label>
+      <div id="qr-pos" class="segmented" role="radiogroup" aria-label="QR position">
+        <button type="button" data-value="left" role="radio">QR left</button>
+        <button type="button" data-value="right" role="radio">QR right</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <label class="field grow">
+          <span class="field-label">Font</span>
+          <select id="font"></select>
+        </label>
+        <div class="toggles" role="group" aria-label="Style">
+          <button type="button" class="toggle" id="bold" aria-pressed="false" title="Bold"><b>B</b></button>
+          <button type="button" class="toggle" id="italic" aria-pressed="false" title="Italic"><i>I</i></button>
+          <button type="button" class="toggle" id="frame" aria-pressed="false" title="Frame">▢</button>
+          <button type="button" class="toggle" id="invert" aria-pressed="false" title="White on black">◐</button>
+        </div>
+      </div>
+      <div id="align" class="segmented" role="radiogroup" aria-label="Alignment">
+        <button type="button" data-value="left" role="radio">Left</button>
+        <button type="button" data-value="center" role="radio">Center</button>
+        <button type="button" data-value="right" role="radio">Right</button>
+      </div>
+      <label class="field">
+        <span class="field-label">Text size <output id="size-out"></output></span>
+        <input id="size" type="range" min="30" max="100" step="5">
+      </label>
+      <div class="row">
+        <div id="length-mode" class="segmented grow" role="radiogroup" aria-label="Length">
+          <button type="button" data-value="auto" role="radio">Auto length</button>
+          <button type="button" data-value="fixed" role="radio">Fixed</button>
+        </div>
+        <label class="field small" id="length-field"><span class="sr-only">Length in mm</span>
+          <span class="unit"><input id="length" type="number" min="13" max="500" step="1" inputmode="numeric"><span>mm</span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Favourites</h2>
+      <ul id="favourites" class="list"></ul>
+      <p id="favourites-empty" class="hint">Tap ☆ on the preview to keep a label here.</p>
+      <h2>Recently printed</h2>
+      <ul id="history" class="list"></ul>
+      <p id="history-empty" class="hint">Nothing printed yet.</p>
+    </section>
+
+    <details class="card">
+      <summary>Settings</summary>
+      <label class="field">
+        <span class="field-label">Unprintable edge <output id="margin-out"></output></span>
+        <input id="margin" type="range" min="0" max="3" step="0.25">
+        <span class="hint">Blank space kept along both tape edges. Increase it if the printer cuts off the top or bottom of the print.</span>
+      </label>
+      <div class="row">
+        <button type="button" class="btn" id="export">Export favourites</button>
+        <label class="btn">Import<input id="import" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <button type="button" class="btn danger" id="clear-history">Clear history</button>
+    </details>
+  </main>
+
+  <footer class="print-bar">
+    <label class="field tape-select"><span class="sr-only">Tape</span><select id="tape-width" aria-label="Tape width"></select></label>
+    <div class="stepper" aria-label="Copies">
+      <button type="button" id="copies-dec" aria-label="Fewer copies">−</button>
+      <output id="copies" aria-live="polite">1</output>
+      <button type="button" id="copies-inc" aria-label="More copies">+</button>
+    </div>
+    <button type="button" id="print" class="print-btn">Print</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
